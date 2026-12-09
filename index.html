@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор материалов для ремонта</title>
+<style>
+:root{--bg:#eceee9;--card:#fbfbf8;--ink:#1f2a33;--mut:#5d6a73;--line:#cfd5d0;--acc:#2d5d86;--ok:#e3efe6;--okl:#9fc4aa;--warn:#fff2d6;--err:#fbe1dd}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;line-height:1.2;margin:8px 0 6px}
+h2{font-size:1.2rem;margin:0 0 12px}
+.lead{color:var(--mut);margin:0 0 20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label{display:block;font-size:.9rem;color:var(--mut);margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=range]{padding:0;accent-color:var(--acc)}
+.q{border:1px solid var(--line);background:#fff;color:var(--acc);border-radius:50%;width:22px;height:22px;font-size:.8rem;cursor:pointer;margin-left:6px;padding:0;line-height:1}
+.hint{font-size:.85rem;color:var(--mut);background:#f1f3ef;border-radius:6px;padding:8px 10px;margin:0 0 6px}
+.res{background:var(--ok);border-left:4px solid var(--okl);border-radius:6px;padding:10px 12px;margin-top:14px}
+.res.warn{background:var(--warn);border-color:#e6bf62}
+.res.err{background:var(--err);border-color:#d98a80}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--acc)}
+details p{margin:6px 0;font-size:.92rem}
+.sz{margin-top:10px}
+.sz b{display:block;margin:10px 0 4px}
+.note{color:var(--mut);font-size:.85rem;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>🧱 Калькулятор материалов для ремонта</h1>
+<p class="lead">Введите параметры комнаты, и калькулятор подскажет, сколько нужно краски, обоев, плитки и линолеума. Рядом с полями есть значок «?» с подсказкой.</p>
+
+<section>
+  <h2>Параметры комнаты</h2>
+  <div class="grid">
+    <div><label for="len">Длина комнаты, м</label><input id="len" type="number" min="0.1" step="0.1" value="4"></div>
+    <div><label for="wid">Ширина комнаты, м</label><input id="wid" type="number" min="0.1" step="0.1" value="3"></div>
+    <div><label for="hei">Высота стен, м</label><input id="hei" type="number" min="0.1" step="0.1" value="2.7"></div>
+    <div><label for="nd">Количество дверей</label><input id="nd" type="number" min="0" max="10" step="1" value="1"></div>
+    <div><label for="nw">Количество окон</label><input id="nw" type="number" min="0" max="10" step="1" value="1"></div>
+  </div>
+  <details>
+    <summary>Изменить размеры дверей и окон (по умолчанию стандартные)</summary>
+    <p>Если окна или двери нестандартные, впишите их размеры. У каждой двери и окна размеры свои.</p>
+    <div class="sz" id="sizes"></div>
+  </details>
+</section>
+
+<section>
+  <h2>1. Общие площади</h2>
+  <div id="r1"></div>
+</section>
+
+<section>
+  <h2>2. Краска</h2>
+  <div class="grid">
+    <div><label for="cons">Расход краски, м²/л (один слой)<button class="q" type="button" data-h="h1">?</button></label><input id="cons" type="number" min="0.1" step="0.5" value="10"></div>
+    <div><label for="lay">Количество слоёв<button class="q" type="button" data-h="h2">?</button></label><input id="lay" type="number" min="1" step="1" value="2"></div>
+  </div>
+  <p class="hint" id="h1" hidden>Сколько квадратных метров стены покрывает 1 литр краски за один слой. Цифра написана на банке (слово «расход»). Чаще всего 8–12 м² на литр. Если краску ещё не выбрали, оставьте 10.</p>
+  <p class="hint" id="h2" hidden>Обычно красят в 2 слоя. Если красите тёмную стену в светлый цвет, может понадобиться 3.</p>
+  <div id="r2"></div>
+</section>
+
+<section>
+  <h2>3. Обои</h2>
+  <div class="grid">
+    <div><label for="ww">Ширина рулона обоев, м<button class="q" type="button" data-h="h3">?</button></label><input id="ww" type="number" min="0.1" step="0.01" value="0.53"></div>
+    <div><label for="wl">Длина рулона обоев, м<button class="q" type="button" data-h="h4">?</button></label><input id="wl" type="number" min="0.5" step="0.5" value="10"></div>
+  </div>
+  <p class="hint" id="h3" hidden>Размеры рулона написаны на этикетке. Самые частые: 0,53 × 10 м и 1,06 × 10 м.</p>
+  <p class="hint" id="h4" hidden>Длина рулона написана на этикетке, обычно около 10 м.</p>
+  <div id="r3"></div>
+</section>
+
+<section>
+  <h2>4. Плитка на пол</h2>
+  <div class="grid">
+    <div><label for="tl">Длина плитки, см<button class="q" type="button" data-h="h5">?</button></label><input id="tl" type="number" min="1" step="1" value="30"></div>
+    <div><label for="tw">Ширина плитки, см</label><input id="tw" type="number" min="1" step="1" value="30"></div>
+  </div>
+  <p class="hint" id="h5" hidden>Размер плитки написан на коробке. Частые размеры: 30×30, 40×40, 60×60 см.</p>
+  <label for="tr" style="margin-top:12px">Запас на подрезку: <b id="trv">10</b>%<button class="q" type="button" data-h="h6">?</button></label>
+  <input id="tr" type="range" min="0" max="20" step="1" value="10">
+  <p class="hint" id="h6" hidden>Часть плиток придётся резать у стен, и некоторые могут разбиться. При укладке ровными рядами хватает 5–10%, при укладке по диагонали лучше 10–15%.</p>
+  <div id="r4"></div>
+</section>
+
+<section>
+  <h2>5. Линолеум</h2>
+  <div class="grid">
+    <div><label for="rw">Ширина рулона линолеума, м<button class="q" type="button" data-h="h7">?</button></label>
+      <select id="rw"><option>1.5</option><option>2.0</option><option>2.5</option><option selected>3.0</option><option>3.5</option><option>4.0</option></select></div>
+    <div><label for="lr">Запас линолеума: <b id="lrv">5</b>%<button class="q" type="button" data-h="h8">?</button></label><input id="lr" type="range" min="0" max="15" step="1" value="5"></div>
+  </div>
+  <p class="hint" id="h7" hidden>Линолеум продаётся рулонами разной ширины. Чем шире рулон, тем меньше стыков. Лучше выбрать рулон не меньше короткой стороны комнаты.</p>
+  <p class="hint" id="h8" hidden>Лишний материал на подрезку по краям, неровные стены и подгонку рисунка. Для обычной комнаты хватает 5%. Если комната сложной формы или рисунок крупный, берите 10–15%.</p>
+  <div id="r5"></div>
+</section>
+
+<p class="note">Примечание: все расчёты приблизительные. Перед покупкой материалов уточните размеры на месте и проконсультируйтесь с продавцом.</p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const val = id => parseFloat(String(($(id).value)).replace(',', '.'));
+const f = (x, d = 2) => x.toFixed(d).replace('.', ',');
+const rnd = (x, d = 6) => Math.round(x * 10 ** d) / 10 ** d;
+const ceilTo = (x, k) => Math.ceil(rnd(x * k)) / k; // округление вверх до 1/k
+
+const DOOR = [0.9, 2.0], WIN = [1.4, 1.4];
+let doors = [[...DOOR]], wins = [[...WIN]];
+
+function out(id, html, cls = '') { $(id).innerHTML = `<div class="res ${cls}">${html}</div>`; }
+function how(lines) { return `<details><summary>Как считали</summary>${lines.map(l => `<p>${l}</p>`).join('')}</details>`; }
+
+function syncSizes() {
+  const nd = Math.max(0, Math.min(10, parseInt($('nd').value) || 0));
+  const nw = Math.max(0, Math.min(10, parseInt($('nw').value) || 0));
+  while (doors.length < nd) doors.push([...DOOR]);
+  while (wins.length < nw) wins.push([...WIN]);
+  doors.length = nd; wins.length = nw;
+  const row = (kind, name, arr) => arr.map((s, i) => `<b>${name} ${i + 1}</b><div class="grid">
+    <div><label>Ширина, м</label><input type="number" min="0.1" step="0.05" value="${s[0]}" data-k="${kind}" data-i="${i}" data-j="0"></div>
+    <div><label>Высота, м</label><input type="number" min="0.1" step="0.05" value="${s[1]}" data-k="${kind}" data-i="${i}" data-j="1"></div></div>`).join('');
+  $('sizes').innerHTML = row('d', 'Дверь', doors) + row('w', 'Окно', wins);
+}
+
+function calc() {
+  const L = val('len'), W = val('wid'), H = val('hei');
+  if (![L, W, H].every(x => x > 0)) { ['r1','r2','r3','r4','r5'].forEach(i => $(i).innerHTML = ''); out('r1', 'Введите длину, ширину и высоту комнаты больше нуля.', 'err'); return; }
+  const dS = doors.map(s => s.map(Number)), wS = wins.map(s => s.map(Number));
+  if ([...dS, ...wS].some(s => !(s[0] > 0 && s[1] > 0))) { out('r1', 'Проверьте размеры дверей и окон: они должны быть больше нуля.', 'err'); return; }
+
+  const P = 2 * (L + W), gross = P * H;
+  const dA = dS.reduce((a, s) => a + s[0] * s[1], 0), wA = wS.reduce((a, s) => a + s[0] * s[1], 0);
+  const open = dA + wA, walls = gross - open, floor = L * W;
+  ['r2','r3','r4','r5'].forEach(i => $(i).innerHTML = '');
+  if (walls <= 0) { out('r1', 'Площадь стен получилась ≤ 0. Проверьте размеры комнаты, дверей и окон.', 'err'); return; }
+  $('r1').innerHTML = `<div class="res">Площадь стен без проёмов: <b>${f(walls)} м²</b><br>Площадь пола: <b>${f(floor)} м²</b><br>Периметр: <b>${f(P)} м</b></div>` + how([
+    'P = 2 · (a + b); S стен = P · h − S проёмов; S пола = a · b',
+    `Периметр: 2 × (${L} + ${W}) = ${f(P)} м`,
+    `Стены с проёмами: ${f(P)} × ${H} = ${f(gross)} м²`,
+    `Проёмы: двери ${f(dA)} м² + окна ${f(wA)} м² = ${f(open)} м²`,
+    `Стены без проёмов: ${f(gross)} − ${f(open)} = ${f(walls)} м²`,
+    `Пол: ${L} × ${W} = ${f(floor)} м²`]);
+
+  // Краска
+  const cons = val('cons'), lay = val('lay');
+  if (cons > 0 && lay >= 1) {
+    const raw = walls * lay / cons, liters = ceilTo(raw, 10);
+    out('r2', `Нужно краски: <b>${f(liters, 1)} л</b>`);
+    $('r2').innerHTML += how(['V = S стен · n ÷ r, где n — слои, r — расход (м²/л).',
+      `V = ${f(walls)} × ${lay} ÷ ${cons} = ${f(raw)} л`, `Округляем вверх до 0,1 л: <b>${f(liters, 1)} л</b>`]);
+  }
+
+  // Обои
+  const ww = val('ww'), wl = val('wl');
+  if (ww > 0 && wl > 0) {
+    const dW = dS.reduce((a, s) => a + s[0], 0), wW = wS.reduce((a, s) => a + s[0], 0);
+    const Pp = Math.max(P - dW - wW, 0), perRoll = Math.floor(rnd(wl / H));
+    if (H > wl || perRoll === 0) out('r3', 'Высота комнаты больше длины рулона: из одного рулона нельзя получить ни одной полосы. Выберите рулон длиннее.', 'err');
+    else {
+      const strips = Math.ceil(rnd(Pp / ww)), rolls = Math.ceil(strips / perRoll);
+      out('r3', `Нужно рулонов обоев: <b>${rolls} шт.</b>`);
+      $('r3').innerHTML += how(['Полос = ⌈P′ ÷ w⌉; полос с рулона k = ⌊L ÷ h⌋; рулонов = ⌈полос ÷ k⌉. P′ — периметр без проёмов, w — ширина рулона, L — длина рулона, h — высота комнаты.',
+        `Периметр без проёмов: ${f(P)} − ${f(dW)} (двери) − ${f(wW)} (окна) = ${f(Pp)} м`,
+        `Полос нужно: ⌈${f(Pp)} ÷ ${ww}⌉ = ${strips}`, `Полос с рулона: ⌊${wl} ÷ ${H}⌋ = ${perRoll}`,
+        `Рулонов: ⌈${strips} ÷ ${perRoll}⌉ = <b>${rolls}</b>`]);
+    }
+  }
+
+  // Плитка
+  const tl = val('tl'), tw = val('tw'), tr = val('tr');
+  if (tl > 0 && tw > 0) {
+    const ta = (tl / 100) * (tw / 100), raw = floor / ta * (1 + tr / 100), cnt = Math.ceil(rnd(raw));
+    out('r4', `Нужно плиток: <b>${cnt} шт.</b>`);
+    $('r4').innerHTML += how(['N = S пола ÷ S плитки · (1 + k/100), где k — запас на подрезку (%).',
+      `Площадь одной плитки: ${tl / 100} × ${tw / 100} = ${ta.toFixed(4).replace('.', ',')} м²`,
+      `N = ${f(floor)} ÷ ${ta.toFixed(4).replace('.', ',')} × (1 + ${tr}/100) = ${f(raw)}`, `Округляем вверх до целого: <b>${cnt} шт.</b>`]);
+  }
+
+  // Линолеум
+  const rw = val('rw'), lr = val('lr'), sh = Math.min(L, W), lo = Math.max(L, W), seam = rw < sh;
+  const raw = lo * (1 + lr / 100) * (seam ? 2 : 1), len = ceilTo(raw, 10), area = len * rw;
+  out('r5', (seam ? '<i>Ширина рулона меньше короткой стороны комнаты: потребуется стык из двух полотен. Длина отреза посчитана как двойная.</i><br>' : '') +
+    `Длина отреза: <b>${f(len, 1)} пог. м</b><br>Площадь отреза: <b>${f(area)} м²</b>`, seam ? 'warn' : '');
+  $('r5').innerHTML += how([seam ? 'L = 2 · b · (1 + k/100)' : 'L = b · (1 + k/100)', `L = ${seam ? '2 × ' : ''}${lo} × (1 + ${lr}/100) = ${f(raw)} м`,
+    `Округляем вверх до 0,1 м: <b>${f(len, 1)} м</b>`, `S = L · W рулона = ${f(len, 1)} × ${rw} = ${f(area)} м²`]);
+}
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.k) (t.dataset.k === 'd' ? doors : wins)[+t.dataset.i][+t.dataset.j] = t.value.replace(',', '.');
+  if (t.id === 'nd' || t.id === 'nw') syncSizes();
+  $('trv').textContent = $('tr').value; $('lrv').textContent = $('lr').value;
+  calc();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('.q');
+  if (b) { const h = $(b.dataset.h); h.hidden = !h.hidden; }
+});
+syncSizes(); calc();
+</script>
+</body>
+</html>
